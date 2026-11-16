@@ -5,6 +5,7 @@ description: 'Berapa biaya iklan Google Ads dan Instagram? Cara Google dan Meta 
 topic: 'iklan'
 coverAlt: 'Ilustrasi iklan di hasil pencarian dan iklan di feed media sosial dengan pengukur budget'
 date: '2026-11-10'
+updated: '2026-11-16'
 ---
 
 ## Berapa biaya iklan Google Ads dan Instagram?
@@ -66,6 +67,42 @@ Kamu bisa memilih budget harian, atau budget total untuk periode tertentu. Meta 
 ### Boost post dan Ads Manager
 
 Tombol **boost post** di Instagram memang cara paling gampang memasang iklan, tapi pilihannya terbatas. Lewat Ads Manager, tujuan campaign, audiens, dan penempatan bisa diatur detail, lalu hasilnya terukur per iklan. Untuk bisnis yang ingin chat dan order, Ads Manager lebih bisa dikontrol.
+
+## Harga iklan Instagram 2026: berapa yang perlu disiapkan?
+
+![Ilustrasi HP dengan penempatan iklan Instagram di feed, stories, reels, dan explore, serta slider budget dan tumpukan koin](../../assets/blog/biaya-iklan-google-ads-dan-instagram-instagram.webp)
+
+Iklan Instagram dipasang lewat Meta, jadi cara hitungnya sama dengan iklan Facebook di atas. Kamu menentukan budget, lalu Meta menagih dari tayangan yang didapat. Di Instagram, iklan bisa muncul di Feed, Stories, Reels, dan Explore.
+
+### Contoh budget iklan Instagram per bulan
+
+Tabel di bawah menghitung saldo iklan dari budget harian. Ini contoh hitungan, bukan tarif dari Meta. Berapa tayangan dan chat yang kamu dapat dari tiap budget tergantung target audiens, materi iklan, dan persaingan saat iklan berjalan.
+
+| Budget harian | Saldo iklan per bulan (30 hari) | Biasanya dipakai untuk |
+| --- | --- | --- |
+| Rp30.000 | Rp900.000 | Menguji beberapa materi iklan di satu kota |
+| Rp50.000 | Rp1.500.000 | Iklan rutin untuk satu produk atau layanan andalan |
+| Rp100.000 | Rp3.000.000 | Beberapa campaign sekaligus, misalnya iklan promo dan iklan untuk orang yang pernah berinteraksi dengan akunmu |
+
+Di hari tertentu Meta bisa membelanjakan sedikit di atas budget harian, tapi dalam satu minggu pemakaiannya tidak melebihi tujuh kali budget harian. Jadi tabel di atas bisa dipakai sebagai batas atas saldo per bulan. Tambahkan pajak yang tercantum di tagihan Meta saat menyiapkan saldo.
+
+### Iklan khusus Instagram atau sekalian Facebook?
+
+Saat membuat campaign, kamu bisa memilih penempatan manual dan mencentang Instagram saja. Pilihan lainnya adalah Advantage+ placements: Meta menayangkan iklan di semua penempatannya, termasuk Facebook dan Instagram, lalu mengarahkan budget ke penempatan yang memberi hasil paling murah. Meta sendiri menyarankan pilihan kedua supaya budget menghasilkan lebih banyak.
+
+Membatasi iklan ke Instagram masuk akal kalau calon pembelimu memang lebih aktif di sana, atau materi iklannya dibuat khusus untuk Reels dan Stories. Konsekuensinya, biaya per hasil bisa lebih tinggi karena pilihan penempatan Meta lebih sedikit.
+
+### Total biaya iklan Instagram kalau pakai jasa
+
+Misalnya saldo iklan Rp50.000 per hari dan iklannya dikelola Ricksite Studio:
+
+| Komponen | Biaya per bulan | Dibayar ke |
+| --- | --- | --- |
+| Saldo iklan Instagram (Rp50.000/hari) | Sekitar Rp1.500.000 | Meta, langsung dari akun iklanmu |
+| Jasa pengelolaan Facebook & Instagram Ads | Rp1.500.000 | Ricksite Studio |
+| **Total perkiraan** | **Sekitar Rp3.000.000** | Belum termasuk pajak di tagihan Meta |
+
+Isi paket pengelolaannya ada di halaman [jasa iklan Facebook & Instagram](/jasa-meta-ads).
 
 ## Google Ads atau Instagram Ads, mana yang lebih hemat?
 

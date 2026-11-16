@@ -666,7 +666,7 @@ export const servicePages: Record<string, ServicePageContent> = {
       {
         q: 'Berapa harga website toko online?',
         a: 'Paket Starter Rp3.000.000 (katalog sampai 30 produk, order langsung ke WhatsApp), Growth Rp7.000.000 (keranjang belanja, checkout, payment gateway, ongkir otomatis), dan Enterprise Rp12.000.000 (produk tanpa batas dengan varian, multi-admin, dan laporan).',
-        link: { href: '/blog/biaya-pembuatan-website', text: 'Rincian biaya pembuatan website per jenis' },
+        link: { href: '/blog/biaya-pembuatan-website-toko-online', text: 'Rincian biaya pembuatan website toko online' },
       },
       {
         q: 'Bisa terima pembayaran langsung di website?',

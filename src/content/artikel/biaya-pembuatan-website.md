@@ -39,7 +39,7 @@ Website toko online bisa sesederhana katalog yang order-nya diteruskan ke WhatsA
 | Growth | Rp7.000.000 | Katalog sampai 150 produk, keranjang & checkout, payment gateway (transfer, virtual account, e-wallet, QRIS), ongkir otomatis, dashboard admin |
 | Enterprise | Rp12.000.000 | Produk tanpa batas dengan varian, multi-admin, laporan penjualan & stok, multi-kurir dengan pelacakan resi, sesi training |
 
-Lihat perbandingan lengkapnya di halaman [jasa pembuatan website toko online](/jasa-pembuatan-website-toko-online).
+Lihat perbandingan lengkapnya di halaman [jasa pembuatan website toko online](/jasa-pembuatan-website-toko-online), atau baca rincian biaya dan contoh hitungannya di artikel [biaya pembuatan website toko online](/blog/biaya-pembuatan-website-toko-online).
 
 ### Harga landing page
 
