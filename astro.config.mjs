@@ -44,9 +44,10 @@ export default defineConfig({
     // every route on the site to fix nothing.
     sitemap({
       // The 404 is a server response, not a page worth crawling.
-      // /konsultasi is an ad landing page, noindexed on purpose: listing a
-      // noindex URL in the sitemap is a contradiction Search Console reports.
-      filter: (page) => !/\/(404|konsultasi)\/?$/.test(page),
+      // /konsultasi and /ctlp/ are ad landing pages, noindexed on purpose:
+      // listing a noindex URL in the sitemap is a contradiction Search Console
+      // reports. /ctlp/ also covers its per-niche pages under /ctlp/<seg>/.
+      filter: (page) => !/\/(404|konsultasi)\/?$/.test(page) && !/\/ctlp(\/|$)/.test(page),
       // Unlike the homepage, /blog and /blog/ are different URLs: /blog/ is a
       // real folder and the server 301s /blog to it. List the URL that answers.
       serialize: (item) => {

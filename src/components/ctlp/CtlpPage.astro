@@ -1,0 +1,388 @@
+---
+/**
+ * CTLP (click-to-landing-page) page for Meta Ads, rendered for one segment
+ * from src/data/ctlp.ts. The pages under src/pages/ctlp/ are thin wrappers.
+ *
+ * No form. The only action is the WhatsApp button (WaButton), which puts a
+ * reference code in the chat so the chat can be matched to the ad click in
+ * ricksite-leads and a closing sent back to Meta through CAPI.
+ *
+ * Self-contained on purpose: the page is meant to be served from its own
+ * subdomain, where the main site's /assets/ and Astro's /_astro/ bundles are
+ * not on the same host. So CSS and the script are inlined, and the few
+ * images point at absolute https://ricksitestudio.com/ URLs.
+ *
+ * Section order mirrors the travel.yogzcreative.com reference, minus its
+ * hero video: header, hero, problems, solution, features + price,
+ * comparison, bonus, portfolio, process, slots, FAQ, closing CTA.
+ */
+import LandingLayout from '../../layouts/LandingLayout.astro';
+import Logo from '../Logo.astro';
+import Icon from './Icon.astro';
+import WaButton from './WaButton.astro';
+import {
+  CLICK_ENDPOINT_TIMEOUT_MS,
+  CLICK_ENDPOINT_URL,
+  DEFAULT_SEG,
+  PRIVACY_URL,
+  PROMO,
+  REF_PREFIX,
+  SEGMENTS,
+  WHATSAPP_NUMBER,
+  type CtlpSegment,
+} from '../../data/ctlp';
+import { asset } from '../../lib/asset';
+import { inlineCss, inlineJs } from '../../lib/inline';
+import pageCss from '../../styles/ctlp.css?raw';
+import pageJs from '../../scripts/ctlp.js?raw';
+
+interface Props {
+  seg: CtlpSegment;
+}
+
+const { seg } = Astro.props;
+const { hero, problems, solution, offer, comparison, bonus, portfolio, process, slots, closing } = seg;
+
+/** Absolute main-domain URL for a file in public/, so it loads on any host. */
+const mainUrl = (path: string) => new URL(asset(path), Astro.site).href;
+
+const promoEnd = new Date(PROMO.endsAt);
+const promoDate = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'Asia/Jakarta',
+}).format(promoEnd);
+const promoDateYear = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Asia/Jakarta',
+}).format(promoEnd);
+
+// Worked example for the comparison section. Every input is printed.
+const rp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID');
+const pct = (n: number) => n.toLocaleString('id-ID') + '%';
+const gmv = comparison.bookingsPerMonth * comparison.avgBookingValue;
+const otaCost = (gmv * comparison.otaCommissionPct) / 100;
+const gatewayCost = (gmv * comparison.gatewayFeePct) / 100;
+const monthlyGap = otaCost - gatewayCost;
+
+// Head scripts get their data through define:vars.
+const segIds = Object.keys(SEGMENTS);
+const currentSeg = seg.id;
+const defaultSeg = DEFAULT_SEG;
+const promoEndsMs = promoEnd.getTime();
+
+const clientConfig = {
+  seg: seg.id,
+  contentName: seg.contentName,
+  waNumber: WHATSAPP_NUMBER,
+  waMessage: seg.waMessage,
+  refPrefix: REF_PREFIX,
+  endpoint: CLICK_ENDPOINT_URL,
+  timeoutMs: CLICK_ENDPOINT_TIMEOUT_MS,
+};
+// Escaped so no value can ever close the <script> element early.
+const clientConfigJson = JSON.stringify(clientConfig).replace(/</g, '\\u003c');
+
+const year = new Date().getFullYear();
+---
+
+<LandingLayout title={seg.meta.title} description={seg.meta.description}>
+  <Fragment slot="head">
+    {/*
+      Runs before the Pixel's PageView (the head slot comes first in
+      LandingLayout):
+      - ?seg=<id> on a page built for another segment moves to that
+        segment's page, keeping the query string (fbclid, UTMs) intact.
+        Relative paths, so it works both at ricksitestudio.com/ctlp/ and at
+        the root of the subdomain.
+      - After the promo end date, a class on <html> hides every [data-promo]
+        element before first paint.
+    */}
+    <script is:inline define:vars={{ segIds, currentSeg, defaultSeg, promoEndsMs }}>
+      try {
+        var want = new URLSearchParams(location.search).get('seg');
+        if (want && want !== currentSeg && segIds.indexOf(want) !== -1) {
+          var path = location.pathname.replace(/index\.html$/, '');
+          if (path.slice(-1) !== '/') path += '/';
+          var base = currentSeg === defaultSeg ? path : path.replace(new RegExp(currentSeg + '/$'), '');
+          location.replace(base + (want === defaultSeg ? '' : want + '/') + location.search + location.hash);
+        }
+      } catch (e) {}
+      if (Date.now() > promoEndsMs) document.documentElement.classList.add('promo-over');
+    </script>
+    <Fragment set:html={`<style>${inlineCss(pageCss)}</style>`} />
+  </Fragment>
+
+  <!-- 1. Header: logo and one button, no navigation. -->
+  <header class="c-header">
+    <div class="lp-wrap c-header-row">
+      <Logo variant="light" class="c-logo" />
+      <WaButton seg={seg} cta="header" label="Konsultasi Gratis" size="sm" />
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Hero (no video, on purpose) -->
+    <section class="c-hero" aria-labelledby="c-hero-title">
+      <div class="lp-wrap c-hero-wrap">
+        <p class="c-badge" data-promo>
+          <Icon name="gift" size={16} />
+          {PROMO.label} · s/d {promoDate}
+        </p>
+
+        <h1 class="c-hero-title" id="c-hero-title">
+          {hero.headline.before}<mark>{hero.headline.highlight}</mark>{hero.headline.after}
+        </h1>
+
+        <p class="c-hero-sub">{hero.sub}</p>
+        <p class="c-hero-estimate"><Icon name="clock" size={18} />{hero.estimate}</p>
+
+        <div class="c-hero-cta">
+          <WaButton seg={seg} cta="hero" label={hero.ctaLabel} block data-sticky-hide />
+          <p class="c-hero-note">{hero.ctaNote}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Problems -->
+    <section class="lp-section c-problems" aria-labelledby="c-problems-title">
+      <div class="lp-wrap c-narrow">
+        <h2 class="lp-h2" id="c-problems-title">{problems.heading}</h2>
+        <ul class="c-problem-list">
+          {problems.items.map((p) => (
+            <li>
+              <span class="c-problem-icon"><Icon name={p.icon} /></span>
+              <span>{p.text}</span>
+            </li>
+          ))}
+        </ul>
+        {problems.closing && <p class="c-problem-closing">{problems.closing}</p>}
+      </div>
+    </section>
+
+    <!-- 4. Solution -->
+    <section class="lp-section lp-section--sand" aria-labelledby="c-solution-title">
+      <div class="lp-wrap c-wide">
+        <span class="lp-eyebrow">Solusinya</span>
+        <h2 class="lp-h2" id="c-solution-title">{solution.heading}</h2>
+        <p class="lp-lead">{solution.lead}</p>
+        <ol class="c-steps">
+          {solution.steps.map((s, i) => (
+            <li>
+              <span class="c-step-num">{i + 1}</span>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="c-solution-cta">
+          <WaButton seg={seg} cta="solution" label={solution.ctaLabel} size="md" block class="c-wa--outline" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Features, then the price -->
+    <section class="lp-section" aria-labelledby="c-offer-title">
+      <div class="lp-wrap c-wide">
+        <span class="lp-eyebrow">Fitur</span>
+        <h2 class="lp-h2" id="c-offer-title">{offer.heading}</h2>
+        <ul class="c-features">
+          {offer.features.map((f) => (
+            <li class="c-feature">
+              <span class="c-feature-icon"><Icon name={f.icon} /></span>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="c-price">
+          <div>
+            <span class="c-price-label">Semua di atas</span>
+            <span class="c-price-amount">{offer.price}</span>
+          </div>
+          <p class="c-price-note">{offer.priceNote}</p>
+        </div>
+        <details class="c-excludes">
+          <summary>Yang tidak termasuk</summary>
+          <ul class="c-checklist c-checklist--muted">
+            {offer.excludes.map((item) => (
+              <li><Icon name="x" size={20} class="c-no" />{item}</li>
+            ))}
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6. Comparison (worked example, clearly labelled) -->
+    <section class="lp-section lp-section--sand" aria-labelledby="c-compare-title">
+      <div class="lp-wrap c-narrow">
+        <span class="lp-eyebrow">Contoh ilustrasi</span>
+        <h2 class="lp-h2" id="c-compare-title">{comparison.heading}</h2>
+        <p class="lp-lead">{comparison.lead}</p>
+
+        <p class="c-assume">
+          Misal <strong>{comparison.bookingsPerMonth} booking/bulan</strong> × rata-rata
+          <strong>{rp(comparison.avgBookingValue)}</strong> = omzet <strong>{rp(gmv)}</strong> per bulan.
+        </p>
+
+        <div class="c-compare">
+          <div class="c-compare-card">
+            <h3>Lewat OTA</h3>
+            <p class="c-compare-calc">Komisi {pct(comparison.otaCommissionPct)} × {rp(gmv)}</p>
+            <p class="c-compare-total">{rp(otaCost)}<span>/bulan</span></p>
+          </div>
+          <div class="c-compare-card c-compare-card--win">
+            <h3>Website sendiri</h3>
+            <p class="c-compare-calc">Biaya {comparison.gatewayFeeLabel} {pct(comparison.gatewayFeePct)} × {rp(gmv)}</p>
+            <p class="c-compare-total">{rp(gatewayCost)}<span>/bulan</span></p>
+          </div>
+        </div>
+
+        <p class="c-compare-gap">
+          Selisihnya <strong>{rp(monthlyGap)} per bulan</strong>, atau {rp(monthlyGap * 12)} setahun. Modal
+          website-nya sekali bayar: <strong>{offer.price}</strong>.
+        </p>
+        <p class="c-footnote">{comparison.footnote}</p>
+      </div>
+    </section>
+
+    <!-- 7. Bonus (hidden after the promo end date) -->
+    <section class="lp-section c-bonus" aria-labelledby="c-bonus-title" data-promo>
+      <div class="lp-wrap c-wide">
+        <span class="c-badge c-badge--dark"><Icon name="gift" size={16} />Berlaku s/d {promoDateYear}</span>
+        <h2 class="lp-h2 c-on-dark" id="c-bonus-title">{bonus.heading}</h2>
+        <p class="lp-lead c-on-dark-muted">{bonus.lead}</p>
+        <ul class="c-bonus-list">
+          {bonus.items.map((b, i) => (
+            <li>
+              <span class="c-bonus-num"><Icon name="gift" size={16} />Bonus {i + 1}</span>
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8. Portfolio -->
+    <section class="lp-section" aria-labelledby="c-portfolio-title">
+      <div class="lp-wrap">
+        <div class="c-narrow c-flush">
+          <h2 class="lp-h2" id="c-portfolio-title">{portfolio.heading}</h2>
+          <p class="lp-lead">{portfolio.lead}</p>
+        </div>
+        <ul class="c-portfolio">
+          {portfolio.items.map((p) => {
+            const body = (
+              <>
+                {p.image ? (
+                  <img
+                    src={mainUrl(p.image.src)}
+                    alt={`Tampilan website ${p.name}`}
+                    width={p.image.width}
+                    height={p.image.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="c-portfolio-blank" aria-hidden="true">{p.name}</span>
+                )}
+                <span class="c-portfolio-meta">
+                  <strong>{p.name}</strong>
+                  <span>{p.type}</span>
+                </span>
+              </>
+            );
+            return (
+              <li class="c-portfolio-item">
+                {p.url ? (
+                  <a href={p.url} target="_blank" rel="noopener" class="c-portfolio-link">{body}</a>
+                ) : (
+                  <div class="c-portfolio-link">{body}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9. Process -->
+    <section class="lp-section lp-section--sand" aria-labelledby="c-process-title">
+      <div class="lp-wrap c-narrow">
+        <h2 class="lp-h2" id="c-process-title">{process.heading}</h2>
+        <ol class="c-timeline">
+          {process.steps.map((s) => (
+            <li>
+              <span class="c-timeline-when">{s.when}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    {/* 10. Slots: only rendered when the intake really is capped. */}
+    {slots && (
+      <section class="lp-section c-slots" aria-labelledby="c-slots-title">
+        <div class="lp-wrap c-narrow">
+          <h2 class="lp-h2" id="c-slots-title">Hanya {slots.perMonth} klien per bulan</h2>
+          <p class="lp-lead">{slots.text}</p>
+          <WaButton seg={seg} cta="slots" label="Amankan Slot Bulan Ini" size="md" block />
+        </div>
+      </section>
+    )}
+
+    <!-- 11. FAQ: native details/summary, keyboard accessible without script. -->
+    <section class="lp-section" aria-labelledby="c-faq-title">
+      <div class="lp-wrap c-narrow">
+        <h2 class="lp-h2" id="c-faq-title">{seg.faqHeading}</h2>
+        <div class="c-faqs">
+          {seg.faqs.map((f) => (
+            <details class="c-faq">
+              <summary>
+                <span>{f.q}</span>
+                <svg class="c-faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Closing CTA -->
+    <section class="c-closing" aria-labelledby="c-closing-title" data-sticky-hide>
+      <div class="lp-wrap c-narrow">
+        <h2 class="lp-h2 c-on-dark" id="c-closing-title">{closing.heading}</h2>
+        <p class="lp-lead c-on-dark-muted">{closing.sub}</p>
+        <WaButton seg={seg} cta="closing" label={closing.ctaLabel} block />
+        <p class="c-closing-promo" data-promo>Bonus promo berlaku s/d {promoDateYear}.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="c-footer">
+    <div class="lp-wrap">
+      <p>
+        © {year} Ricksite Studio ·
+        <a href={PRIVACY_URL} target="_blank" rel="noopener">Kebijakan privasi</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Sticky WhatsApp bar (mobile). Shown by the script once the hero button scrolls away. -->
+  <div class="c-sticky" id="c-sticky" data-visible="false" inert>
+    <WaButton seg={seg} cta="sticky" label={hero.ctaLabel} size="md" block tabindex="-1" />
+  </div>
+
+  <script is:inline type="application/json" id="ctlp-config" set:html={clientConfigJson} />
+  <Fragment set:html={`<script>${inlineJs(pageJs)}</script>`} />
+</LandingLayout>

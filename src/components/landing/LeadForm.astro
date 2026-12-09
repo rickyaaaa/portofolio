@@ -91,6 +91,7 @@ const texts: TextField[] = [
       data-wa={LANDING_WHATSAPP_NUMBER}
       data-endpoint={LEAD_ENDPOINT_ENABLED ? LEAD_ENDPOINT_URL : ''}
       data-other={PROBLEM_OTHER}
+      data-clarity-mask="true"
     >
       {texts.map((t) => (
         <div class="field" data-field={t.name}>
@@ -447,6 +448,17 @@ const texts: TextField[] = [
       }
     }
 
+    /** Clarity custom tags, so recordings of sessions that became leads can be filtered. */
+    function tagClarity(d: Answers) {
+      try {
+        const clarity = (window as Window & { clarity?: (...args: unknown[]) => void }).clarity;
+        clarity?.('set', 'lead_submitted', 'yes');
+        clarity?.('set', 'budget_range', d.budget);
+      } catch {
+        /* Clarity must never block the redirect */
+      }
+    }
+
     async function sendLead(d: Answers): Promise<void> {
       if (!endpointUrl || leadPosted) return;
       leadPosted = true;
@@ -516,6 +528,7 @@ const texts: TextField[] = [
       fallbackLink.href = waUrl;
 
       trackLead(data);
+      tagClarity(data);
       await Promise.all([wait(PIXEL_WAIT_MS), sendLead(data)]);
 
       window.location.href = waUrl;

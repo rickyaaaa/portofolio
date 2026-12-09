@@ -1,0 +1,18 @@
+---
+/**
+ * CTLP landing page, default segment (travel). Built to dist/ctlp/index.html.
+ *
+ * Meant to be served from its own subdomain: point the subdomain's document
+ * root at public_html/ctlp in hPanel. It also answers at
+ * ricksitestudio.com/ctlp/, noindexed and left out of the sitemap.
+ *
+ * Content: src/data/ctlp.ts. Markup: src/components/ctlp/CtlpPage.astro.
+ */
+import CtlpPage from '../../components/ctlp/CtlpPage.astro';
+import { DEFAULT_SEG, SEGMENTS } from '../../data/ctlp';
+
+const seg = SEGMENTS[DEFAULT_SEG];
+if (!seg) throw new Error(`DEFAULT_SEG "${DEFAULT_SEG}" has no entry in SEGMENTS (src/data/ctlp.ts)`);
+---
+
+<CtlpPage seg={seg} />

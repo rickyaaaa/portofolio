@@ -1,0 +1,23 @@
+---
+/**
+ * CTLP landing page for every non-default segment (LMS, ERP kontraktor, ...),
+ * one static page per entry in SEGMENTS at ctlp/<id>/index.html. A folder
+ * index rather than a flat <id>.html, so it is served as-is on the subdomain
+ * without relying on the main site's extensionless rewrite.
+ *
+ * Visitors normally land on the root with ?seg=<id>; the head script in
+ * CtlpPage moves them here.
+ */
+import type { GetStaticPaths } from 'astro';
+import CtlpPage from '../../../components/ctlp/CtlpPage.astro';
+import { DEFAULT_SEG, SEGMENTS, type CtlpSegment } from '../../../data/ctlp';
+
+export const getStaticPaths = (() =>
+  Object.values(SEGMENTS)
+    .filter((s) => s.id !== DEFAULT_SEG)
+    .map((s) => ({ params: { seg: s.id }, props: { seg: s } }))) satisfies GetStaticPaths;
+
+const { seg } = Astro.props as { seg: CtlpSegment };
+---
+
+<CtlpPage seg={seg} />

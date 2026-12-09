@@ -18,6 +18,17 @@ export const PIXEL_ID = '1560519885286328';
 export const PIXEL_ENABLED = /^\d{10,20}$/.test(PIXEL_ID);
 
 /**
+ * TODO: CLARITY_ID - Microsoft Clarity project ID (Clarity → Settings →
+ * Overview, the short code in the tracking script, e.g. "abc12de3fg").
+ * While this still reads '[CLARITY_ID]' the Clarity script is not loaded.
+ * Loaded on /konsultasi only (LandingLayout), never on the main site.
+ */
+export const CLARITY_ID = '[CLARITY_ID]';
+
+/** True once a real Clarity project ID (letters and digits) has been filled in above. */
+export const CLARITY_ENABLED = /^[a-z0-9]{6,20}$/i.test(CLARITY_ID);
+
+/**
  * TODO: nomor WA - digits only, international format, no "+".
  * Defaults to the studio number in site.ts. Replace it here if ad leads
  * should go to a different handset.

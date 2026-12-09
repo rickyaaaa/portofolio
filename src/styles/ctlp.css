@@ -1,0 +1,936 @@
+/*
+ * CTLP page styles. Inlined into <head> by CtlpPage.astro, on top of the
+ * landing base (tokens, .lp-* helpers) from landing-base.css.
+ *
+ * Mobile-first: written for 360-430 px, one column. Wider screens only get
+ * more breathing room, never a different order.
+ */
+
+:root {
+  --wa-ink: #0b3d21; /* text on WhatsApp green: 8.9:1 */
+  --narrow: 680px;
+}
+
+.c-narrow {
+  max-width: var(--narrow);
+}
+
+/* Sections with a grid of cards (solution steps, features, bonus). */
+.c-wide {
+  max-width: 1000px;
+}
+
+.c-flush {
+  padding-inline: 0;
+  margin-inline: auto;
+}
+
+.c-on-dark {
+  color: #fff;
+}
+
+.c-on-dark-muted {
+  color: var(--on-dark-muted);
+}
+
+/* Promo elements disappear once the end date has passed (class set in <head>). */
+.promo-over [data-promo] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * WhatsApp button
+ * ------------------------------------------------------------------------ */
+
+.c-wa {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  background: var(--wa);
+  color: var(--wa-ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.28);
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.c-wa:hover {
+  background: var(--wa-hover);
+}
+
+.c-wa:active {
+  transform: translateY(1px);
+  box-shadow: 0 3px 10px rgba(37, 211, 102, 0.24);
+}
+
+.c-wa-icon {
+  flex: none;
+}
+
+.c-wa--block {
+  display: flex;
+  width: 100%;
+}
+
+.c-wa--md {
+  min-height: 52px;
+  font-size: 16px;
+  padding: 12px 22px;
+}
+
+/* Header button: smaller, but still a 48 px tap target. */
+.c-wa--sm {
+  min-height: 48px;
+  padding: 10px 16px;
+  font-size: 14px;
+  gap: 8px;
+  box-shadow: none;
+}
+
+.c-wa--sm .c-wa-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.c-wa--outline {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  margin-top: 32px;
+}
+
+.c-wa--outline .c-wa-icon {
+  color: #128c4b;
+}
+
+.c-wa--outline:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.c-wa--outline:hover .c-wa-icon {
+  color: var(--wa);
+}
+
+/* Busy state while the click is being recorded (at most 1.5 s). */
+.c-wa-spinner {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: c-spin 0.7s linear infinite;
+}
+
+.c-wa[aria-busy='true'] {
+  pointer-events: none;
+}
+
+.c-wa[aria-busy='true'] .c-wa-icon {
+  display: none;
+}
+
+.c-wa[aria-busy='true'] .c-wa-spinner {
+  display: inline-block;
+}
+
+@keyframes c-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Header + hero (one dark band)
+ * ------------------------------------------------------------------------ */
+
+.c-header {
+  background: var(--ink);
+}
+
+.c-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 12px;
+}
+
+/* Fixed box so the inline SVG never resizes while the font loads. */
+.c-logo {
+  width: 124px;
+  height: 42px;
+  flex: none;
+}
+
+.c-hero {
+  background: var(--ink);
+  color: var(--on-dark);
+  padding: 12px 0 56px;
+}
+
+.c-hero-wrap {
+  max-width: var(--narrow); /* same left edge as every section below */
+}
+
+.c-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(182, 242, 75, 0.14);
+  color: var(--lime);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+.c-badge--dark {
+  background: rgba(13, 13, 13, 0.08);
+  color: var(--ink);
+}
+
+.c-bonus .c-badge--dark {
+  background: rgba(182, 242, 75, 0.14);
+  color: var(--lime);
+}
+
+.c-hero-title {
+  font-size: clamp(27px, 7.4vw, 48px);
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.c-hero-title mark {
+  background: none;
+  color: var(--lime);
+}
+
+.c-hero-sub {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--on-dark-muted);
+}
+
+.c-hero-estimate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--on-dark);
+}
+
+.c-hero-estimate svg {
+  color: var(--lime);
+  flex: none;
+}
+
+.c-hero-cta {
+  margin-top: 20px;
+}
+
+.c-hero-note {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--on-dark-muted);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+ * Problems
+ * ------------------------------------------------------------------------ */
+
+.c-problem-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 28px;
+  display: grid;
+  gap: 12px;
+}
+
+.c-problem-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.c-problem-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.c-problem-closing {
+  margin-top: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------
+ * Solution steps
+ * ------------------------------------------------------------------------ */
+
+.c-steps {
+  list-style: none;
+  padding: 0;
+  margin-top: 28px;
+  display: grid;
+  gap: 0;
+}
+
+.c-steps li {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 22px;
+}
+
+/* Connector line between the numbered dots. */
+.c-steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 40px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.c-steps li:last-child {
+  padding-bottom: 0;
+}
+
+.c-step-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--lime);
+  font-weight: 700;
+}
+
+.c-solution-cta {
+  max-width: var(--narrow);
+}
+
+.c-steps h3,
+.c-timeline h3,
+.c-feature h3,
+.c-bonus-list h3 {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 8px;
+}
+
+.c-steps p,
+.c-timeline p {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------------------
+ * Features + price
+ * ------------------------------------------------------------------------ */
+
+.c-features {
+  list-style: none;
+  padding: 0;
+  margin-top: 28px;
+  display: grid;
+  gap: 12px;
+}
+
+.c-feature {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.c-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--lime);
+}
+
+.c-feature h3 {
+  margin-top: 14px;
+}
+
+.c-feature p {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.c-price {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 22px 20px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.c-price-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.c-price-amount {
+  display: block;
+  margin-top: 2px;
+  font-size: clamp(30px, 9vw, 40px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.c-price-note {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.c-checklist {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.c-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.c-checklist svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.c-ok {
+  color: #15803d;
+}
+
+.c-no {
+  color: var(--muted);
+}
+
+.c-checklist--muted li {
+  color: var(--muted);
+}
+
+.c-excludes {
+  margin-top: 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.c-excludes summary {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  padding: 12px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.c-excludes .c-checklist {
+  padding: 0 18px 18px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Comparison
+ * ------------------------------------------------------------------------ */
+
+.c-assume {
+  margin-top: 24px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.c-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.c-compare-card {
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.c-compare-card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.c-compare-calc {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.c-compare-total {
+  margin-top: 10px;
+  font-size: clamp(17px, 4.8vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--danger);
+  white-space: nowrap;
+}
+
+/* "/bulan" on its own line, so the amount never breaks mid-number. */
+.c-compare-total span {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.c-compare-card--win {
+  border: 2px solid var(--ink);
+}
+
+.c-compare-card--win .c-compare-total {
+  color: #15803d;
+}
+
+.c-compare-gap {
+  margin-top: 20px;
+  font-size: 16px;
+}
+
+.c-footnote {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------------------
+ * Bonus (dark band)
+ * ------------------------------------------------------------------------ */
+
+.c-bonus {
+  background: var(--ink);
+}
+
+.c-bonus-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 28px;
+  display: grid;
+  gap: 12px;
+}
+
+.c-bonus-list li {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--ink-soft);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.c-bonus-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.c-bonus-list h3 {
+  color: #fff;
+  margin-top: 14px;
+}
+
+.c-bonus-list p {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--on-dark-muted);
+}
+
+/* ---------------------------------------------------------------------------
+ * Portfolio
+ * ------------------------------------------------------------------------ */
+
+.c-portfolio {
+  list-style: none;
+  padding: 0;
+  margin: 28px auto 0;
+  max-width: var(--narrow);
+  display: grid;
+  gap: 16px;
+}
+
+.c-portfolio-link {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+
+a.c-portfolio-link:hover {
+  border-color: var(--ink);
+}
+
+.c-portfolio-link img {
+  width: 100%;
+  aspect-ratio: 620 / 560;
+  object-fit: cover;
+  object-position: top;
+  background: var(--sand);
+}
+
+.c-portfolio-blank {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 620 / 560;
+  padding: 24px;
+  background: var(--sand);
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.c-portfolio-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.c-portfolio-meta strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.c-portfolio-meta span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------------------
+ * Process timeline
+ * ------------------------------------------------------------------------ */
+
+.c-timeline {
+  list-style: none;
+  padding: 0;
+  margin-top: 28px;
+  border-left: 2px solid var(--line);
+  margin-left: 6px;
+}
+
+.c-timeline li {
+  position: relative;
+  padding: 0 0 24px 22px;
+}
+
+.c-timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.c-timeline li::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 3px var(--sand), 0 0 0 5px var(--ink);
+}
+
+.c-timeline-when {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.c-timeline h3 {
+  margin-top: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Slots
+ * ------------------------------------------------------------------------ */
+
+.c-slots .c-wa {
+  margin-top: 24px;
+}
+
+/* ---------------------------------------------------------------------------
+ * FAQ
+ * ------------------------------------------------------------------------ */
+
+.c-faqs {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.c-faq {
+  background: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.c-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.c-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.c-faq-chevron {
+  flex: none;
+  transition: transform 0.2s ease;
+}
+
+.c-faq[open] .c-faq-chevron {
+  transform: rotate(180deg);
+}
+
+.c-faq p {
+  padding: 0 18px 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------------------
+ * Closing CTA + footer
+ * ------------------------------------------------------------------------ */
+
+.c-closing {
+  background: var(--ink);
+  padding-block: var(--section-y);
+  text-align: center;
+}
+
+.c-closing .lp-h2,
+.c-closing .lp-lead {
+  margin-inline: auto;
+}
+
+.c-closing .c-wa {
+  margin-top: 28px;
+}
+
+.c-closing-promo {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--lime);
+}
+
+.c-footer {
+  background: var(--ink);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-block: 20px;
+  font-size: 13px;
+  color: var(--on-dark-muted);
+  text-align: center;
+}
+
+.c-footer a {
+  color: var(--on-dark);
+}
+
+/* ---------------------------------------------------------------------------
+ * Sticky bar (mobile). Moves with transform only, and the body reserves its
+ * height up front (landing base), so it never shifts the layout.
+ * ------------------------------------------------------------------------ */
+
+.c-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px rgba(13, 13, 13, 0.08);
+  transform: translateY(110%);
+  transition: transform 0.25s ease;
+}
+
+.c-sticky[data-visible='true'] {
+  transform: translateY(0);
+}
+
+/* ---------------------------------------------------------------------------
+ * Wider screens
+ * ------------------------------------------------------------------------ */
+
+@media (min-width: 600px) {
+  .c-portfolio,
+  .c-features,
+  .c-bonus-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .c-hero-cta {
+    max-width: 420px;
+  }
+
+  .c-hero-note {
+    text-align: left;
+  }
+}
+
+@media (min-width: 768px) {
+  .c-sticky {
+    display: none;
+  }
+
+  .c-header-row {
+    padding-block: 16px;
+  }
+
+  .c-logo {
+    width: 148px;
+    height: 50px;
+  }
+
+  .c-hero {
+    padding: 32px 0 88px;
+  }
+
+  .c-problem-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .c-price {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px 32px;
+  }
+
+  .c-price-note {
+    max-width: 34ch;
+    text-align: right;
+  }
+
+  .c-closing .c-wa {
+    width: auto;
+    display: inline-flex;
+    padding-inline: 40px;
+  }
+}
+
+/* Solution steps as one row, features three across. */
+@media (min-width: 900px) {
+  .c-steps {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .c-steps li {
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 0;
+  }
+
+  /* Connector runs right from each dot to the next one. */
+  .c-steps li:not(:last-child)::before {
+    left: 48px;
+    right: -12px;
+    top: 19px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  .c-features {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
