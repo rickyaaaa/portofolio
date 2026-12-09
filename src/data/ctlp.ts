@@ -20,19 +20,18 @@ import { LANDING_WHATSAPP_NUMBER, PRIVACY_URL } from './landing';
  * ---------------------------------------------------------------------- */
 
 /**
- * ricksite-leads endpoint that records each WhatsApp click (POST /api/clicks).
+ * ricksite-leads endpoint that records each WhatsApp click
+ * (POST /api/clicks/{workspace}). Same workspace as the /konsultasi form
+ * (landing.ts), since both pages share the Pixel and the origin. The URL is
+ * also shown, ready to copy, on the workspace's edit page in the tool.
  *
- * TODO: endpoint klik - this route does not exist yet in ricksite-leads (the
- * repo only has POST /api/leads/{workspace}), so this is '' for now and no
- * request is sent. The click, the Pixel event and the WhatsApp redirect all
- * work without it, but clicks are not stored, so a later Purchase cannot be
- * matched to its ad. Once deployed, set it to e.g.
- * 'https://leads.ricksitestudio.com/api/clicks'.
- * The PRD names leads.ricksitestudio.com; the tool currently answers on
- * capi.ricksitestudio.com. Use whichever host the endpoint ships on: it must
- * be under ricksitestudio.com so the _fbp/_fbc cookies stay first-party.
+ * Stored clicks show up under "Klik WA" there; turning a chat's reference
+ * code into a lead carries the click's fbc/fbp over, so the later Purchase
+ * can be matched to the ad. Set to '' to stop sending clicks; the Pixel event
+ * and the WhatsApp redirect work without it.
  */
-export const CLICK_ENDPOINT_URL = '';
+export const CLICK_ENDPOINT_URL =
+  'https://capi.ricksitestudio.com/api/clicks/d6589724-4e2f-4f84-9881-5d2160a373de';
 
 /** Wait at most this long for the endpoint before opening WhatsApp anyway. */
 export const CLICK_ENDPOINT_TIMEOUT_MS = 1500;
