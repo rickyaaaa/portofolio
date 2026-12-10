@@ -30,6 +30,9 @@
     return;
   }
 
+  // Set in <head> from the ad name, before first paint.
+  var variant = cfg.variants[document.documentElement.getAttribute('data-variant')] || cfg.variants.default;
+
   /* ---------------------------------------------------------------------
    * Attribution captured when the page opens
    * ------------------------------------------------------------------ */
@@ -110,7 +113,7 @@
   }
 
   function waUrl(code) {
-    var text = cfg.waMessage + '\n(Ref: ' + adName() + ')\n(Kode: ' + code + ')';
+    var text = variant.waMessage + '\n(Ref: ' + adName() + ')\n(Kode: ' + code + ')';
     return 'https://wa.me/' + cfg.waNumber + '?text=' + encodeURIComponent(text);
   }
 
@@ -125,8 +128,8 @@
           'track',
           'AddToCart',
           {
-            content_name: cfg.contentName,
-            value: cfg.value,
+            content_name: variant.contentName,
+            value: variant.value,
             currency: 'IDR',
             utm_content: adName(),
             button: source,

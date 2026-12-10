@@ -20,6 +20,7 @@ import LandingLayout from '../../layouts/LandingLayout.astro';
 import Logo from '../Logo.astro';
 import Icon from './Icon.astro';
 import WaButton from './WaButton.astro';
+import ByVariant from './ByVariant.astro';
 import {
   CLICK_ENDPOINT_URL,
   DEFAULT_SEG,
@@ -27,6 +28,8 @@ import {
   PROMO,
   REF_PREFIX,
   SEGMENTS,
+  VARIANT_IDS,
+  VARIANT_RULES,
   WA_DELAY_MS,
   WHATSAPP_NUMBER,
   type CtlpSegment,
@@ -41,7 +44,7 @@ interface Props {
 }
 
 const { seg } = Astro.props;
-const { hero, problems, solution, offer, comparison, bonus, portfolio, process, slots, closing } = seg;
+const { hero, problems, solution, upgrade, packages, offer, comparison, bonus, portfolio, process, slots, closing } = seg;
 
 /** Absolute main-domain URL for a file in public/, so it loads on any host. */
 const mainUrl = (path: string) => new URL(asset(path), Astro.site).href;
@@ -72,13 +75,12 @@ const segIds = Object.keys(SEGMENTS);
 const currentSeg = seg.id;
 const defaultSeg = DEFAULT_SEG;
 const promoEndsMs = promoEnd.getTime();
+const variantRules = VARIANT_RULES;
 
 const clientConfig = {
   seg: seg.id,
-  contentName: seg.contentName,
-  value: seg.value,
+  variants: seg.variants,
   waNumber: WHATSAPP_NUMBER,
-  waMessage: seg.waMessage,
   refPrefix: REF_PREFIX,
   endpoint: CLICK_ENDPOINT_URL,
   delayMs: WA_DELAY_MS,
@@ -98,10 +100,12 @@ const year = new Date().getFullYear();
         segment's page, keeping the query string (fbclid, UTMs) intact.
         Relative paths, so it works both at ricksitestudio.com/ctlp/ and at
         the root of the subdomain.
+      - The ad name (utm_content, or the one remembered for this tab) picks
+        the variant: <html data-variant>, which ctlp.css and ctlp.js read.
       - After the promo end date, a class on <html> hides every [data-promo]
         element before first paint.
     */}
-    <script is:inline define:vars={{ segIds, currentSeg, defaultSeg, promoEndsMs }}>
+    <script is:inline define:vars={{ segIds, currentSeg, defaultSeg, promoEndsMs, variantRules }}>
       try {
         var want = new URLSearchParams(location.search).get('seg');
         if (want && want !== currentSeg && segIds.indexOf(want) !== -1) {
@@ -111,6 +115,13 @@ const year = new Date().getFullYear();
           location.replace(base + (want === defaultSeg ? '' : want + '/') + location.search + location.hash);
         }
       } catch (e) {}
+      var ad = new URLSearchParams(location.search).get('utm_content');
+      try {
+        // Same key as STORE_KEY in src/scripts/ctlp.js.
+        if (!ad && !/[?&]utm_/.test(location.search)) ad = JSON.parse(sessionStorage.getItem('ctlp_attr') || '{}').utm_content;
+      } catch (e) {}
+      var rule = variantRules.filter(function (r) { return new RegExp(r.pattern, 'i').test(ad || ''); })[0];
+      document.documentElement.setAttribute('data-variant', rule ? rule.id : 'default');
       if (Date.now() > promoEndsMs) document.documentElement.classList.add('promo-over');
     </script>
     <Fragment set:html={`<style>${inlineCss(pageCss)}</style>`} />
@@ -134,16 +145,42 @@ const year = new Date().getFullYear();
         </p>
 
         <h1 class="c-hero-title" id="c-hero-title">
-          {hero.headline.before}<mark>{hero.headline.highlight}</mark>{hero.headline.after}
+          {VARIANT_IDS.map((id) => {
+            const h = hero.headline[id];
+            return <span data-v={id}>{h.before}<mark>{h.highlight}</mark>{h.after}</span>;
+          })}
         </h1>
 
-        <p class="c-hero-sub">{hero.sub}</p>
+        <p class="c-hero-sub"><ByVariant text={hero.sub} /></p>
         <p class="c-hero-estimate"><Icon name="clock" size={18} />{hero.estimate}</p>
 
         <div class="c-hero-cta">
           <WaButton cta="hero" label={hero.ctaLabel} block data-sticky-hide />
           <p class="c-hero-note">{hero.ctaNote}</p>
           <noscript><p class="c-hero-note">Chat WhatsApp ke +{WHATSAPP_NUMBER}</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- 'upgrade' ads only: what happens to the website they already have. -->
+    <section class="lp-section lp-section--sand" aria-labelledby="c-upgrade-title" data-v="upgrade">
+      <div class="lp-wrap c-wide">
+        <span class="lp-eyebrow">Upgrade</span>
+        <h2 class="lp-h2" id="c-upgrade-title">{upgrade.heading}</h2>
+        <p class="lp-lead">{upgrade.lead}</p>
+        <ol class="c-steps c-steps--3">
+          {upgrade.steps.map((s, i) => (
+            <li>
+              <span class="c-step-num">{i + 1}</span>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="c-solution-cta">
+          <WaButton cta="upgrade" label={upgrade.ctaLabel} size="md" block class="c-wa--outline" />
         </div>
       </div>
     </section>
@@ -167,7 +204,7 @@ const year = new Date().getFullYear();
     <!-- 4. Solution -->
     <section class="lp-section lp-section--sand" aria-labelledby="c-solution-title">
       <div class="lp-wrap c-wide">
-        <span class="lp-eyebrow">Solusinya</span>
+        <span class="lp-eyebrow"><ByVariant text={solution.eyebrow} /></span>
         <h2 class="lp-h2" id="c-solution-title">{solution.heading}</h2>
         <p class="lp-lead">{solution.lead}</p>
         <ol class="c-steps">
@@ -191,8 +228,28 @@ const year = new Date().getFullYear();
     <section class="lp-section" aria-labelledby="c-offer-title">
       <div class="lp-wrap c-wide">
         <span class="lp-eyebrow">Fitur</span>
-        <h2 class="lp-h2" id="c-offer-title">{offer.heading}</h2>
-        <ul class="c-features">
+        <h2 class="lp-h2" id="c-offer-title">
+          <ByVariant text={{ default: offer.heading, '3juta': packages.heading, upgrade: offer.heading }} />
+        </h2>
+
+        <ul class="c-packages" data-v="3juta">
+          {packages.cards.map((c) => (
+            <li class:list={['c-package', { 'c-package--full': c.badge }]}>
+              {c.badge && <span class="c-package-badge">{c.badge}</span>}
+              <h3>{c.name}</h3>
+              <p class="c-price-amount">{c.price}</p>
+              {c.intro && <p class="c-package-intro">{c.intro}</p>}
+              <ul class="c-checklist">
+                {c.features.map((f) => (
+                  <li><Icon name="check" size={20} class="c-ok" />{f}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        <p class="c-package-note" data-v="3juta">{offer.priceNote}</p>
+
+        <ul class="c-features" data-v="default upgrade">
           {offer.features.map((f) => (
             <li class="c-feature">
               <span class="c-feature-icon"><Icon name={f.icon} /></span>
@@ -201,7 +258,7 @@ const year = new Date().getFullYear();
             </li>
           ))}
         </ul>
-        <div class="c-price">
+        <div class="c-price" data-v="default upgrade">
           <div>
             <span class="c-price-label">Semua di atas</span>
             <span class="c-price-amount">{offer.price}</span>
@@ -246,7 +303,7 @@ const year = new Date().getFullYear();
 
         <p class="c-compare-gap">
           Selisihnya <strong>{rp(monthlyGap)} per bulan</strong>, atau {rp(monthlyGap * 12)} setahun. Modal
-          website-nya sekali bayar: <strong>{offer.price}</strong>.
+          website dengan booking system sekali bayar: <strong>{offer.price}</strong>.
         </p>
         <p class="c-footnote">{comparison.footnote}</p>
       </div>

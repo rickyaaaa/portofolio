@@ -1,0 +1,16 @@
+---
+/**
+ * One text, worded per ad variant. All wordings are in the HTML; the rules in
+ * ctlp.css show the one that matches <html data-variant>, set in <head>
+ * before first paint. Without JavaScript the default shows.
+ */
+import { VARIANT_IDS, type ByVariant } from '../../data/ctlp';
+
+interface Props {
+  text: string | ByVariant<string>;
+}
+
+const { text } = Astro.props;
+---
+
+{typeof text === 'string' ? text : VARIANT_IDS.map((id) => <span data-v={id}>{text[id]}</span>)}

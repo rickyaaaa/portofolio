@@ -76,6 +76,50 @@ export type IconName =
   | 'globe'
   | 'pencil';
 
+/**
+ * Ad variants (message match): the hero, the WhatsApp message and the
+ * highlighted package follow the ad the visitor came from.
+ */
+export const VARIANT_IDS = ['default', '3juta', 'upgrade'] as const;
+export type VariantId = (typeof VARIANT_IDS)[number];
+export type ByVariant<T> = Record<VariantId, T>;
+
+/**
+ * Which utm_content (the ad name) selects which variant; first match wins,
+ * anything else is 'default'. Case-insensitive, and "3 JUTA" or "3-juta"
+ * count as 3juta, because ad names are typed by hand. The leading group keeps
+ * "13juta" out.
+ */
+export const VARIANT_RULES: { id: VariantId; pattern: string }[] = [
+  { id: '3juta', pattern: '(^|[^0-9])3[^a-z0-9]*juta' },
+  { id: 'upgrade', pattern: 'upgrade' },
+];
+
+/** What the WhatsApp message and the Pixel AddToCart event say per variant. */
+export interface VariantTracking {
+  /** "(Ref: <ad name>)" and "(Kode: RS-XXXXXX)" lines are appended to it. */
+  waMessage: string;
+  /** content_name on the event: the package name. */
+  contentName: string;
+  /** value on the event, in IDR. */
+  value: number;
+}
+
+export interface Headline {
+  before: string;
+  highlight: string;
+  after?: string;
+}
+
+export interface PackageCard {
+  name: string;
+  price: string;
+  badge?: string;
+  /** Line above the list, e.g. "Semua di paket 3 jutaan, plus:". */
+  intro?: string;
+  features: string[];
+}
+
 export interface Step {
   title: string;
   text: string;
@@ -108,21 +152,20 @@ export interface CtlpSegment {
   id: string;
   meta: { title: string; description: string };
 
-  /** Sent to WhatsApp; "(Ref: <ad name>)" and "(Kode: RS-XXXXXX)" lines are appended. */
-  waMessage: string;
-  /** content_name and value (IDR) on the Pixel AddToCart event. */
-  contentName: string;
-  value: number;
+  variants: ByVariant<VariantTracking>;
 
   hero: {
-    /** Headline split so the highlighted part can be styled. */
-    headline: { before: string; highlight: string; after?: string };
-    sub: string;
+    /** Split so the highlighted part can be styled. */
+    headline: ByVariant<Headline>;
+    sub: ByVariant<string>;
     /** Estimated delivery time, shown under the sub. */
     estimate: string;
-    ctaLabel: string;
+    ctaLabel: ByVariant<string>;
     ctaNote: string;
   };
+
+  /** 'upgrade' variant only: sits right under the hero. */
+  upgrade: { heading: string; lead: string; steps: Step[]; ctaLabel: string };
 
   problems: {
     heading: string;
@@ -131,7 +174,10 @@ export interface CtlpSegment {
     closing?: string;
   };
 
-  solution: { heading: string; lead: string; steps: Step[]; ctaLabel: string };
+  solution: { eyebrow: ByVariant<string>; heading: string; lead: string; steps: Step[]; ctaLabel: string };
+
+  /** '3juta' variant only: replaces the feature grid and price line of `offer`. */
+  packages: { heading: string; cards: PackageCard[] };
 
   /** "Yang kamu dapat": a grid of feature cards, then the price line. */
   offer: {
@@ -186,20 +232,70 @@ const travel: CtlpSegment = {
       'Website travel dengan booking system dan pembayaran otomatis. Tamu pilih paket, bayar sendiri, status langsung Lunas. Konsultasi gratis via WhatsApp.',
   },
 
-  waMessage: 'Halo Ricksite Studio, saya mau konsultasi website travel + booking system.',
-  contentName: 'Paket Website Travel 5 Jutaan + Booking System',
-  value: 5_000_000,
+  variants: {
+    default: {
+      waMessage: 'Halo Ricksite Studio, saya mau konsultasi website travel + booking system.',
+      contentName: 'Paket Website Travel 5 Jutaan + Booking System',
+      value: 5_000_000,
+    },
+    '3juta': {
+      waMessage: 'Halo Ricksite Studio, saya mau tanya paket website travel 3 jutaan.',
+      contentName: 'Paket Website Travel 3 Jutaan',
+      value: 3_000_000,
+    },
+    upgrade: {
+      waMessage: 'Halo Ricksite Studio, saya mau cek upgrade website travel saya: [tempel link website]',
+      contentName: 'Upgrade Website Travel + Booking System',
+      // Estimate: an upgrade is quoted after the check.
+      value: 5_000_000,
+    },
+  },
 
   hero: {
     headline: {
-      before: 'Modal 5 jutaan, website travel dengan ',
-      highlight: 'booking system dan pembayaran otomatis',
+      default: {
+        before: 'Modal 5 jutaan, website travel dengan ',
+        highlight: 'booking system dan pembayaran otomatis',
+      },
+      '3juta': {
+        before: 'Website travel premium mulai 3 jutaan, ',
+        highlight: 'bisa upgrade ke booking system',
+      },
+      upgrade: {
+        before: 'Udah punya website travel? ',
+        highlight: 'Tambahin booking system & pembayaran otomatis',
+      },
     },
-    sub: 'Tamu pilih paket, isi tanggal, bayar sendiri. Status langsung berubah jadi Lunas di dashboard kamu, tanpa cek mutasi.',
+    sub: {
+      default:
+        'Tamu pilih paket, isi tanggal, bayar sendiri. Status langsung berubah jadi Lunas di dashboard kamu, tanpa cek mutasi.',
+      '3juta':
+        'Tampil rapi di HP, paket tour kamu ubah sendiri dari dashboard. Booking system dan pembayaran otomatis bisa ditambah saat kamu butuh.',
+      upgrade:
+        'Tamu pilih paket, isi tanggal, bayar sendiri. Kirim link website kamu, kami cek gratis apa aja yang perlu ditambah.',
+    },
     // TODO: estimasi - confirm against your current capacity.
     estimate: 'Estimasi jadi 3–5 minggu kerja',
-    ctaLabel: 'Konsultasi via WhatsApp',
+    ctaLabel: {
+      default: 'Konsultasi via WhatsApp',
+      '3juta': 'Tanya Paket 3 Jutaan',
+      upgrade: 'Cek Website Saya Gratis',
+    },
     ctaNote: 'Tanpa isi form. Langsung ngobrol sama Ricky.',
+  },
+
+  upgrade: {
+    heading: 'Website lama tetap dipakai',
+    lead: 'Booking system dan pembayaran otomatis kami sambungkan ke website yang sudah kamu punya. Domain tetap sama, jadi link yang sudah tersebar nggak hilang.',
+    steps: [
+      { title: 'Kirim link website kamu', text: 'Lewat WhatsApp, nggak perlu isi form.' },
+      { title: 'Kami cek gratis', text: 'Kami lihat apakah websitenya bisa langsung dipasangi booking system.' },
+      {
+        title: 'Kamu dapat jawaban jelas',
+        text: 'Apa yang ditambah dan berapa biayanya. Kalau ternyata lebih hemat dibangun ulang, kami bilang terus terang.',
+      },
+    ],
+    ctaLabel: 'Kirim Link untuk Dicek Gratis',
   },
 
   problems: {
@@ -215,6 +311,7 @@ const travel: CtlpSegment = {
   },
 
   solution: {
+    eyebrow: { default: 'Solusinya', '3juta': 'Di paket 5 jutaan', upgrade: 'Setelah di-upgrade' },
     heading: 'Tamu booking dan bayar sendiri, kamu tinggal terima beres',
     lead: 'Website kamu yang melayani tamu, termasuk di jam kamu lagi tidur atau lagi guiding.',
     steps: [
@@ -224,6 +321,29 @@ const travel: CtlpSegment = {
       { title: 'Dapat konfirmasi', text: 'Status jadi Lunas, tamu dan kamu sama-sama dapat notifikasi.' },
     ],
     ctaLabel: 'Lihat Demo via WhatsApp',
+  },
+
+  packages: {
+    heading: 'Mulai dari 3 jutaan, upgrade saat kamu siap',
+    cards: [
+      {
+        name: 'Website travel',
+        price: 'Rp 3 jutaan',
+        features: [
+          'Tampilan premium & responsif',
+          'Dashboard admin',
+          'SEO on page + riset kata kunci',
+          'Video panduan',
+        ],
+      },
+      {
+        name: 'Website travel + booking',
+        price: 'Rp 5 jutaan',
+        badge: 'Lengkap',
+        intro: 'Semua di paket 3 jutaan, plus:',
+        features: ['Booking system', 'Pembayaran otomatis'],
+      },
+    ],
   },
 
   offer: {

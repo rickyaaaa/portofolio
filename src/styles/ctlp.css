@@ -33,6 +33,17 @@
   color: var(--on-dark-muted);
 }
 
+/*
+ * Ad variants: an element with data-v="<ids>" only shows for those variants.
+ * <html data-variant> is set in <head>; without JavaScript it is missing and
+ * the default shows. Same ids as VARIANT_IDS in src/data/ctlp.ts.
+ */
+html:not([data-variant='3juta']):not([data-variant='upgrade']) [data-v]:not([data-v~='default']),
+html[data-variant='3juta'] [data-v]:not([data-v~='3juta']),
+html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
+  display: none !important;
+}
+
 /* Promo elements disappear once the end date has passed (class set in <head>). */
 .promo-over [data-promo] {
   display: none !important;
@@ -400,6 +411,66 @@
 
 .c-feature p {
   margin-top: 4px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* Two packages side by side ('3juta' ads). */
+.c-packages {
+  list-style: none;
+  padding: 0;
+  margin-top: 28px;
+  display: grid;
+  gap: 20px;
+}
+
+.c-package {
+  position: relative;
+  padding: 24px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.c-package--full {
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.c-package-badge {
+  position: absolute;
+  top: -14px;
+  right: 20px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.c-package h3 {
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.c-package .c-checklist {
+  margin-top: 18px;
+}
+
+.c-package-intro {
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.c-package-intro + .c-checklist {
+  margin-top: 10px;
+}
+
+.c-package-note {
+  margin-top: 16px;
   font-size: 15px;
   color: var(--muted);
 }
@@ -862,6 +933,7 @@ a.c-portfolio-link:hover {
 @media (min-width: 600px) {
   .c-portfolio,
   .c-features,
+  .c-packages,
   .c-bonus-list {
     grid-template-columns: 1fr 1fr;
   }
@@ -922,6 +994,10 @@ a.c-portfolio-link:hover {
   .c-steps {
     grid-template-columns: repeat(4, 1fr);
     gap: 20px;
+  }
+
+  .c-steps--3 {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .c-steps li {
