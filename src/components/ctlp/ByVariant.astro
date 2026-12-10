@@ -3,6 +3,8 @@
  * One text, worded per ad variant. All wordings are in the HTML; the rules in
  * ctlp.css show the one that matches <html data-variant>, set in <head>
  * before first paint. Without JavaScript the default shows.
+ *
+ * **double asterisks** mark the bold part of a heading (the rest is light).
  */
 import { VARIANT_IDS, type ByVariant } from '../../data/ctlp';
 
@@ -11,6 +13,13 @@ interface Props {
 }
 
 const { text } = Astro.props;
+
+/** Odd parts sit between a pair of asterisks. */
+const parts = (s: string) => s.split('**');
 ---
 
-{typeof text === 'string' ? text : VARIANT_IDS.map((id) => <span data-v={id}>{text[id]}</span>)}
+{typeof text === 'string'
+  ? parts(text).map((part, i) => (i % 2 ? <strong>{part}</strong> : part))
+  : VARIANT_IDS.map((id) => (
+      <span data-v={id}>{parts(text[id]).map((part, i) => (i % 2 ? <strong>{part}</strong> : part))}</span>
+    ))}

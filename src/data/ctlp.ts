@@ -157,6 +157,7 @@ export interface Faq {
   a: string;
 }
 
+/** Headings: **double asterisks** mark the bold part, the rest is set light. */
 export interface CtlpSegment {
   id: string;
   meta: { title: string; description: string };
@@ -277,11 +278,11 @@ const travel: CtlpSegment = {
   hero: {
     headline: {
       default: {
-        before: 'Modal 5 jutaan, website travel dengan ',
+        before: 'Modal 5\u00a0jutaan, website travel dengan ',
         highlight: 'booking system dan pembayaran otomatis',
       },
       '3juta': {
-        before: 'Website travel premium mulai 3 jutaan, ',
+        before: 'Website travel premium mulai 3\u00a0jutaan, ',
         highlight: 'bisa upgrade ke booking system',
       },
       upgrade: {
@@ -307,7 +308,7 @@ const travel: CtlpSegment = {
   },
 
   upgrade: {
-    heading: 'Website lama tetap dipakai',
+    heading: 'Website lama **tetap dipakai**',
     lead: 'Booking system dan pembayaran otomatis kami sambungkan ke website yang sudah kamu punya. Domain tetap sama, jadi link yang sudah tersebar nggak hilang.',
     steps: [
       { title: 'Kirim link website kamu', text: 'Lewat WhatsApp, nggak perlu isi form.' },
@@ -321,7 +322,7 @@ const travel: CtlpSegment = {
   },
 
   problems: {
-    heading: 'Masih ngalamin ini?',
+    heading: 'Masih **ngalamin ini?**',
     items: [
       { icon: 'chat', text: 'Bales chat calon tamu satu-satu, padahal pertanyaannya itu-itu aja.' },
       { icon: 'transfer', text: 'Nunggu tamu transfer, terus cek mutasi rekening manual satu per satu.' },
@@ -334,7 +335,7 @@ const travel: CtlpSegment = {
 
   solution: {
     eyebrow: { default: 'Solusinya', '3juta': 'Di paket 5 jutaan', upgrade: 'Setelah di-upgrade' },
-    heading: 'Tamu booking dan bayar sendiri, kamu tinggal terima beres',
+    heading: 'Tamu booking dan bayar sendiri, **kamu tinggal terima beres**',
     lead: 'Website kamu yang melayani tamu, termasuk di jam kamu lagi tidur atau lagi guiding.',
     steps: [
       { title: 'Pilih paket', text: 'Tamu lihat itinerary, harga, dan apa yang termasuk di tiap paket.' },
@@ -346,7 +347,7 @@ const travel: CtlpSegment = {
   },
 
   packages: {
-    heading: 'Mulai dari 3 jutaan, upgrade saat kamu siap',
+    heading: '**Mulai dari 3 jutaan,** upgrade saat kamu siap',
     cards: [
       {
         name: 'Website travel',
@@ -369,7 +370,7 @@ const travel: CtlpSegment = {
   },
 
   offer: {
-    heading: 'Yang kamu dapat di paket 5 jutaan',
+    heading: 'Yang kamu dapat di **paket 5 jutaan**',
     // TODO: harga - the main site lists travel "Ultimate" (booking + payment
     // gateway) at Rp6.000.000 in pricing.ts. Put the exact ad price here and
     // decide whether pricing.ts should follow.
@@ -422,7 +423,7 @@ const travel: CtlpSegment = {
   },
 
   comparison: {
-    heading: 'Lewat OTA vs website sendiri',
+    heading: 'Lewat OTA vs **website sendiri**',
     lead: 'OTA tetap berguna buat menjangkau tamu baru. Tapi tamu yang datang dari Instagram, iklan, atau repeat order lebih hemat kalau booking langsung di website kamu.',
     // TODO: asumsi - adjust if you have a better typical client profile.
     bookingsPerMonth: 20,
@@ -435,7 +436,7 @@ const travel: CtlpSegment = {
   },
 
   bonus: {
-    heading: 'Bonus promo akhir tahun',
+    heading: 'Bonus **promo akhir tahun**',
     lead: 'Harga tetap, bonusnya yang nambah.',
     // TODO: bonus - confirm both bonuses.
     items: [
@@ -451,7 +452,7 @@ const travel: CtlpSegment = {
   },
 
   portfolio: {
-    heading: 'Website travel yang sudah kami kerjakan',
+    heading: 'Website travel yang **sudah kami kerjakan**',
     lead: 'Klik untuk lihat langsung website-nya.',
     items: [
       {
@@ -482,7 +483,7 @@ const travel: CtlpSegment = {
   },
 
   process: {
-    heading: 'Prosesnya jelas dari awal',
+    heading: 'Prosesnya **jelas dari awal**',
     steps: [
       { when: 'Hari ini', title: 'Konsultasi', text: 'Ceritakan paket tour dan cara kamu terima booking sekarang. Gratis, via WhatsApp.' },
       { when: 'Hari 1', title: 'DP 50%', text: 'Setelah lingkup dan harga disepakati, DP untuk mulai pengerjaan.' },
@@ -494,7 +495,7 @@ const travel: CtlpSegment = {
 
   slots: null,
 
-  faqHeading: 'Yang sering ditanyakan',
+  faqHeading: 'Yang **sering ditanyakan**',
   // TODO: jawaban FAQ - confirm every answer against your current policy.
   faqs: [
     {
@@ -528,7 +529,7 @@ const travel: CtlpSegment = {
   ],
 
   closing: {
-    heading: 'Siap punya website travel yang terima booking sendiri?',
+    heading: 'Siap punya website travel yang **terima booking sendiri?**',
     sub: 'Ngobrol dulu, gratis. Ceritakan paket tour kamu, nanti kami jelaskan alurnya dan berapa biayanya.',
     ctaLabel: 'Chat WhatsApp Sekarang',
   },

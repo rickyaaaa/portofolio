@@ -9,6 +9,16 @@
 :root {
   --wa-ink: #0b3d21; /* text on WhatsApp green: 8.9:1 */
   --narrow: 680px;
+  --radius: 24px; /* rounder than the landing base */
+}
+
+/* Headings mix a light and a bold weight; the bold part is marked in the data. */
+.lp-h2 {
+  font-weight: 300;
+}
+
+.lp-h2 strong {
+  font-weight: 700;
 }
 
 .c-narrow {
@@ -114,24 +124,52 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
   height: 18px;
 }
 
-.c-wa--outline {
-  background: transparent;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--ink);
+/* Black pill with an arrow, for the buttons on light sections. */
+.c-wa--dark {
+  justify-content: space-between;
+  min-height: 60px;
   margin-top: 32px;
-}
-
-.c-wa--outline .c-wa-icon {
-  color: #128c4b;
-}
-
-.c-wa--outline:hover {
+  padding: 8px 8px 8px 22px;
   background: var(--ink);
   color: #fff;
+  box-shadow: none;
 }
 
-.c-wa--outline:hover .c-wa-icon {
+.c-wa--dark:hover {
+  background: var(--ink-soft);
+}
+
+.c-wa--dark .c-wa-icon {
   color: var(--wa);
+}
+
+.c-wa--dark .c-wa-label {
+  flex: 1;
+  text-align: left;
+}
+
+.c-wa-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  transition: transform 0.15s ease;
+}
+
+.c-wa--dark:hover .c-wa-arrow {
+  transform: translateX(2px);
+}
+
+.c-wa[aria-busy='true'] .c-wa-arrow {
+  display: none;
+}
+
+.c-wa--dark .c-wa-spinner {
+  margin-right: 13px;
 }
 
 /* Busy state while the click is being recorded (a moment). */
@@ -223,7 +261,7 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
 .c-hero-title {
   font-size: clamp(27px, 7.4vw, 48px);
   line-height: 1.18;
-  font-weight: 700;
+  font-weight: 300;
   letter-spacing: -0.02em;
   color: #fff;
   text-wrap: balance;
@@ -232,6 +270,7 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
 .c-hero-title mark {
   background: none;
   color: var(--lime);
+  font-weight: 700;
 }
 
 /* Hero video: the box has its final size up front, thumbnail or player. */
@@ -453,9 +492,9 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
 
 .c-feature {
   padding: 20px;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--ink-soft);
 }
 
 .c-feature-icon {
@@ -463,8 +502,8 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background: var(--ink);
+  border-radius: 14px;
+  background: rgba(182, 242, 75, 0.14);
   color: var(--lime);
 }
 
@@ -475,7 +514,22 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
 .c-feature p {
   margin-top: 4px;
   font-size: 15px;
-  color: var(--muted);
+}
+
+/* The offer is a dark band between two light sections. */
+.c-offer {
+  background: var(--ink);
+}
+
+.c-offer .lp-h2,
+.c-feature h3 {
+  color: #fff;
+}
+
+.c-offer .lp-eyebrow,
+.c-package-note,
+.c-feature p {
+  color: var(--on-dark-muted);
 }
 
 /* Two packages side by side ('3juta' ads). */
@@ -496,8 +550,7 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
 }
 
 .c-package--full {
-  border: 2px solid var(--ink);
-  box-shadow: var(--shadow);
+  box-shadow: 0 0 0 3px var(--lime);
 }
 
 .c-package-badge {
@@ -535,7 +588,6 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
 .c-package-note {
   margin-top: 16px;
   font-size: 15px;
-  color: var(--muted);
 }
 
 .c-price {
@@ -544,9 +596,8 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
   gap: 8px;
   margin-top: 20px;
   padding: 22px 20px;
-  border: 2px solid var(--ink);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  background: var(--lime);
 }
 
 .c-price-label {
@@ -555,7 +606,7 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 .c-price-amount {
@@ -570,7 +621,7 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
 
 .c-price-note {
   font-size: 15px;
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 .c-checklist {
@@ -597,17 +648,14 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
   color: #15803d;
 }
 
-.c-no {
-  color: var(--muted);
-}
-
+.c-no,
 .c-checklist--muted li {
-  color: var(--muted);
+  color: var(--on-dark-muted);
 }
 
 .c-excludes {
   margin-top: 12px;
-  border: 1px dashed var(--line);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
   border-radius: var(--radius);
 }
 
@@ -618,7 +666,7 @@ html[data-variant='upgrade'] [data-v]:not([data-v~='upgrade']) {
   padding: 12px 18px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--on-dark-muted);
   cursor: pointer;
 }
 
