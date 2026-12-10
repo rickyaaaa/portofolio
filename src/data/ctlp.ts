@@ -154,6 +154,14 @@ export interface CtlpSegment {
 
   variants: ByVariant<VariantTracking>;
 
+  /**
+   * YouTube video ID of the explainer under the headline: the part after
+   * "v=" or "youtu.be/", from a 16:9 video. '' leaves the slot out.
+   */
+  heroVideoId: string;
+  /** Live demo opened by the button in the solution section. '' keeps it a WhatsApp button. */
+  demoUrl: string;
+
   hero: {
     /** Split so the highlighted part can be styled. */
     headline: ByVariant<Headline>;
@@ -250,6 +258,12 @@ const travel: CtlpSegment = {
       value: 5_000_000,
     },
   },
+
+  // TODO: video - paste the YouTube ID once the explainer is uploaded.
+  heroVideoId: '',
+  // TODO: demo - https://demo.ricksitestudio.com still shows the whisky shop
+  // prototype (checked 10 Dec 2026). Fill this in once a travel demo is up.
+  demoUrl: '',
 
   hero: {
     headline: {

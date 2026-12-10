@@ -1,6 +1,6 @@
 /*
- * CTLP page script: WhatsApp buttons with a reference code and the sticky
- * bar.
+ * CTLP page script: WhatsApp buttons with a reference code, the hero video
+ * and the sticky bar.
  *
  * Plain JavaScript inlined into the page (CtlpPage.astro reads this file with
  * ?raw), because the page has to work on its own subdomain, where Astro's
@@ -245,6 +245,33 @@
       setBusy(b, false);
     });
   });
+
+  /* ---------------------------------------------------------------------
+   * Hero video: swap the thumbnail for the YouTube player on tap
+   * ------------------------------------------------------------------ */
+
+  var play = document.querySelector('[data-video-id]');
+  if (play) {
+    play.addEventListener('click', function () {
+      var frame = document.createElement('iframe');
+      frame.src =
+        'https://www.youtube-nocookie.com/embed/' +
+        encodeURIComponent(play.getAttribute('data-video-id')) +
+        '?autoplay=1&rel=0&playsinline=1';
+      frame.title = 'Video: cara kerja website travel dengan booking system';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      // YouTube refuses to play without a referrer.
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      play.replaceWith(frame);
+      frame.focus();
+      try {
+        if (typeof window.clarity === 'function') window.clarity('event', 'video_play');
+      } catch (e) {
+        /* same */
+      }
+    });
+  }
 
   /* ---------------------------------------------------------------------
    * Sticky WhatsApp bar: hidden while the hero button or the closing CTA is

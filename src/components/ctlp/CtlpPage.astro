@@ -12,8 +12,8 @@
  * not on the same host. So CSS and the script are inlined, and the few
  * images point at absolute https://ricksitestudio.com/ URLs.
  *
- * Section order mirrors the travel.yogzcreative.com reference, minus its
- * hero video: header, hero, problems, solution, features + price,
+ * Section order mirrors the travel.yogzcreative.com reference: header, hero
+ * (video slot under the headline), upgrade (that ad only), problems, solution, features + price,
  * comparison, bonus, portfolio, process, slots, FAQ, closing CTA.
  */
 import LandingLayout from '../../layouts/LandingLayout.astro';
@@ -136,7 +136,7 @@ const year = new Date().getFullYear();
   </header>
 
   <main>
-    <!-- 2. Hero (no video, on purpose) -->
+    <!-- 2. Hero -->
     <section class="c-hero" aria-labelledby="c-hero-title">
       <div class="lp-wrap c-hero-wrap">
         <p class="c-badge" data-promo>
@@ -150,6 +150,29 @@ const year = new Date().getFullYear();
             return <span data-v={id}>{h.before}<mark>{h.highlight}</mark>{h.after}</span>;
           })}
         </h1>
+
+        {/*
+          YouTube "lite" embed: only a thumbnail until it is tapped, then
+          ctlp.js puts the youtube-nocookie.com player in its place.
+        */}
+        {seg.heroVideoId && (
+          <div class="c-video">
+            <button type="button" class="c-video-play" data-video-id={seg.heroVideoId} aria-label="Putar video: lihat cara kerjanya, 1 menit">
+              <img
+                src={`https://i.ytimg.com/vi/${seg.heroVideoId}/hqdefault.jpg`}
+                alt=""
+                width="480"
+                height="360"
+                fetchpriority="high"
+                decoding="async"
+              />
+              <span class="c-video-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2Z" /></svg>
+              </span>
+              <span class="c-video-label">Lihat cara kerjanya · 1 menit</span>
+            </button>
+          </div>
+        )}
 
         <p class="c-hero-sub"><ByVariant text={hero.sub} /></p>
         <p class="c-hero-estimate"><Icon name="clock" size={18} />{hero.estimate}</p>
@@ -219,7 +242,13 @@ const year = new Date().getFullYear();
           ))}
         </ol>
         <div class="c-solution-cta">
-          <WaButton cta="solution" label={solution.ctaLabel} size="md" block class="c-wa--outline" />
+          {seg.demoUrl ? (
+            <a href={seg.demoUrl} target="_blank" rel="noopener" class="c-wa c-wa--md c-wa--block c-wa--outline">
+              Lihat demo website
+            </a>
+          ) : (
+            <WaButton cta="solution" label={solution.ctaLabel} size="md" block class="c-wa--outline" />
+          )}
         </div>
       </div>
     </section>
