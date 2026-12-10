@@ -137,7 +137,7 @@ const year = new Date().getFullYear();
 
   <main>
     <!-- 2. Hero -->
-    <section class="c-hero" aria-labelledby="c-hero-title">
+    <section class="c-hero" aria-labelledby="c-hero-title" data-sticky-hide>
       <div class="lp-wrap c-hero-wrap">
         <p class="c-badge" data-promo>
           <Icon name="gift" size={16} />
@@ -178,7 +178,7 @@ const year = new Date().getFullYear();
         <p class="c-hero-estimate"><Icon name="clock" size={18} />{hero.estimate}</p>
 
         <div class="c-hero-cta">
-          <WaButton cta="hero" label={hero.ctaLabel} block data-sticky-hide />
+          <WaButton cta="hero" label={hero.ctaLabel} block />
           <p class="c-hero-note">{hero.ctaNote}</p>
           <noscript><p class="c-hero-note">Chat WhatsApp ke +{WHATSAPP_NUMBER}</p></noscript>
         </div>
@@ -467,7 +467,7 @@ const year = new Date().getFullYear();
     </div>
   </footer>
 
-  <!-- Sticky WhatsApp bar (mobile). Shown by the script once the hero button scrolls away. -->
+  <!-- Sticky WhatsApp bar (mobile). Shown by the script once the hero has scrolled away. -->
   <div class="c-sticky" id="c-sticky" data-visible="false" inert>
     <WaButton cta="sticky" label={hero.ctaLabel} size="md" block tabindex="-1" />
   </div>

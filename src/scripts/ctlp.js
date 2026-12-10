@@ -274,7 +274,7 @@
   }
 
   /* ---------------------------------------------------------------------
-   * Sticky WhatsApp bar: hidden while the hero button or the closing CTA is
+   * Sticky WhatsApp bar: hidden while the hero or the closing CTA is
    * on screen, so two identical buttons never share the viewport
    * ------------------------------------------------------------------ */
 
@@ -293,7 +293,7 @@
   if (bar && watched.length && 'IntersectionObserver' in window) {
     var inView = new Map();
     watched.forEach(function (el, i) {
-      // The first watched element is the hero button, visible on load.
+      // The first watched element is the hero, visible on load.
       inView.set(el, i === 0);
     });
 

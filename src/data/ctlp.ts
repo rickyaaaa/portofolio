@@ -42,6 +42,15 @@ export const REF_PREFIX = 'RS-';
 /** The segment served at the page root and used when ?seg= is absent or unknown. */
 export const DEFAULT_SEG = 'travel';
 
+/** Payment methods, worded exactly as in the ads. */
+const PAYMENT_METHODS = 'QRIS, virtual account, e-wallet, kartu';
+
+/**
+ * Delivery estimate: hero, process section and FAQ all read this.
+ * TODO: estimasi - confirm against your current capacity.
+ */
+const ESTIMATE = '3-5 minggu kerja';
+
 export const PROMO = {
   /**
    * TODO: tanggal promo - end of the promo, Jakarta time. After this moment
@@ -288,8 +297,7 @@ const travel: CtlpSegment = {
       upgrade:
         'Tamu pilih paket, isi tanggal, bayar sendiri. Kirim link website kamu, kami cek gratis apa aja yang perlu ditambah.',
     },
-    // TODO: estimasi - confirm against your current capacity.
-    estimate: 'Estimasi jadi 3–5 minggu kerja',
+    estimate: `Estimasi jadi ${ESTIMATE}`,
     ctaLabel: {
       default: 'Konsultasi via WhatsApp',
       '3juta': 'Tanya Paket 3 Jutaan',
@@ -331,7 +339,7 @@ const travel: CtlpSegment = {
     steps: [
       { title: 'Pilih paket', text: 'Tamu lihat itinerary, harga, dan apa yang termasuk di tiap paket.' },
       { title: 'Isi tanggal & jumlah orang', text: 'Total harga dihitung otomatis sesuai jumlah peserta.' },
-      { title: 'Bayar', text: 'Lewat payment gateway: QRIS, virtual account, atau e-wallet.' },
+      { title: 'Bayar', text: `Lewat payment gateway: ${PAYMENT_METHODS}.` },
       { title: 'Dapat konfirmasi', text: 'Status jadi Lunas, tamu dan kamu sama-sama dapat notifikasi.' },
     ],
     ctaLabel: 'Lihat Demo via WhatsApp',
@@ -377,7 +385,7 @@ const travel: CtlpSegment = {
       {
         icon: 'card',
         title: 'Pembayaran online otomatis',
-        text: 'QRIS, virtual account, atau e-wallet lewat Midtrans, Tripay, atau Xendit. Dana masuk ke akun payment gateway atas nama bisnismu.',
+        text: `${PAYMENT_METHODS}. Diproses Midtrans, Tripay, atau Xendit, dan dananya masuk ke akun payment gateway atas nama bisnismu.`,
       },
       {
         icon: 'check',
@@ -397,7 +405,7 @@ const travel: CtlpSegment = {
       {
         icon: 'globe',
         title: 'Domain .com + hosting 1 tahun',
-        text: 'Website 5–7 halaman yang tampil rapi di HP. Kamu nggak perlu ngurus server.',
+        text: 'Website 5-7 halaman yang tampil rapi di HP. Kamu nggak perlu ngurus server.',
       },
       {
         icon: 'pencil',
@@ -475,11 +483,10 @@ const travel: CtlpSegment = {
 
   process: {
     heading: 'Prosesnya jelas dari awal',
-    // TODO: estimasi hari kerja - match your own capacity.
     steps: [
       { when: 'Hari ini', title: 'Konsultasi', text: 'Ceritakan paket tour dan cara kamu terima booking sekarang. Gratis, via WhatsApp.' },
       { when: 'Hari 1', title: 'DP 50%', text: 'Setelah lingkup dan harga disepakati, DP untuk mulai pengerjaan.' },
-      { when: '3–5 minggu', title: 'Pengerjaan', text: 'Desain, halaman paket, form booking, dan payment gateway dipasang lalu dites.' },
+      { when: ESTIMATE, title: 'Pengerjaan', text: 'Desain, halaman paket, form booking, dan payment gateway dipasang lalu dites.' },
       { when: 'Serah terima', title: 'Live', text: 'Website online di domain kamu, akses admin dan panduan diserahkan.' },
       { when: 'Setelah live', title: 'Pelunasan', text: 'Sisa 50% dibayar setelah kamu cek sendiri semuanya jalan.' },
     ],
@@ -496,7 +503,7 @@ const travel: CtlpSegment = {
     },
     {
       q: 'Batas paket 5 jutaan itu apa aja?',
-      a: 'Website 5–7 halaman, katalog paket tour, satu alur booking dengan satu payment gateway, dan dashboard admin. Kebutuhan di luar itu, seperti multi-bahasa, multi-vendor, atau aplikasi HP, kami hitung terpisah dan kami bilang di awal.',
+      a: 'Website 5-7 halaman, katalog paket tour, satu alur booking dengan satu payment gateway, dan dashboard admin. Kebutuhan di luar itu, seperti multi-bahasa, multi-vendor, atau aplikasi HP, kami hitung terpisah dan kami bilang di awal.',
     },
     {
       q: 'Berapa kali revisi?',
@@ -512,7 +519,7 @@ const travel: CtlpSegment = {
     },
     {
       q: 'Berapa lama sampai website jadi?',
-      a: 'Sekitar 3–5 minggu kerja setelah materi (paket, harga, foto) lengkap. Sebagian waktunya untuk verifikasi akun payment gateway, yang lamanya tergantung penyedia.',
+      a: `Sekitar ${ESTIMATE} setelah materi (paket, harga, foto) lengkap. Sebagian waktunya untuk verifikasi akun payment gateway, yang lamanya tergantung penyedia.`,
     },
     {
       q: 'Ada biaya per transaksi?',
