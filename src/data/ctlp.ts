@@ -33,8 +33,8 @@ import { LANDING_WHATSAPP_NUMBER, PRIVACY_URL } from './landing';
 export const CLICK_ENDPOINT_URL =
   'https://capi.ricksitestudio.com/api/clicks/d6589724-4e2f-4f84-9881-5d2160a373de';
 
-/** Wait at most this long for the endpoint before opening WhatsApp anyway. */
-export const CLICK_ENDPOINT_TIMEOUT_MS = 1500;
+/** Pause between the click (Pixel event, click record) and opening WhatsApp. */
+export const WA_DELAY_MS = 300;
 
 /** Prefix of the reference code put in the WhatsApp message (RS-4F9A2C). */
 export const REF_PREFIX = 'RS-';
@@ -108,10 +108,11 @@ export interface CtlpSegment {
   id: string;
   meta: { title: string; description: string };
 
-  /** Sent to WhatsApp; " (Kode: RS-XXXXXX)" is appended to it. */
+  /** Sent to WhatsApp; "(Ref: <ad name>)" and "(Kode: RS-XXXXXX)" lines are appended. */
   waMessage: string;
-  /** content_name on the Pixel Contact event. */
+  /** content_name and value (IDR) on the Pixel AddToCart event. */
   contentName: string;
+  value: number;
 
   hero: {
     /** Headline split so the highlighted part can be styled. */
@@ -186,7 +187,8 @@ const travel: CtlpSegment = {
   },
 
   waMessage: 'Halo Ricksite Studio, saya mau konsultasi website travel + booking system.',
-  contentName: 'ctlp_travel',
+  contentName: 'Paket Website Travel 5 Jutaan + Booking System',
+  value: 5_000_000,
 
   hero: {
     headline: {
@@ -400,8 +402,3 @@ export const SEGMENTS: Record<string, CtlpSegment> = {
 };
 
 export const WHATSAPP_NUMBER: string = LANDING_WHATSAPP_NUMBER;
-
-/** wa.me link without a reference code: the no-JavaScript fallback href. */
-export function waFallbackHref(seg: CtlpSegment): string {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(seg.waMessage)}`;
-}

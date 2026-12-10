@@ -7,14 +7,15 @@
  * /_astro/ bundles are not served. Settings come from the JSON block
  * #ctlp-config, written at build time from src/data/ctlp.ts.
  *
- * Click flow (PRD "Tombol WA, kode referensi, dan tracking"):
- *   1. event_id = crypto.randomUUID()
- *   2. ref_code = RS- + first 6 hex chars of event_id, upper case
- *   3. fbq('track', 'Contact', {...}, {eventID: event_id})
- *   4. POST the click to ricksite-leads (keepalive), waiting at most 1.5 s
- *   5. open wa.me with the code in the message
- * The code is made in the browser, so a slow or failed request never stops
- * the visitor from reaching WhatsApp.
+ * Click flow, the same for every button, in openWhatsApp(source):
+ *   1. event_id = crypto.randomUUID(), ref_code = RS- + its first 6 hex chars
+ *   2. fbq('track', 'AddToCart', {...}, {eventID: event_id}). AddToCart is the
+ *      event the campaign optimises for. Purchase is never sent from here:
+ *      ricksite-leads sends it through CAPI when a lead is closed.
+ *   3. POST the click to ricksite-leads (keepalive, so it outlives the page)
+ *   4. after WA_DELAY_MS, open wa.me with the ad name and code in the message
+ * The code is made in the browser, and nothing above can throw or be waited
+ * on, so a blocked Pixel or a dead endpoint never stops the visitor.
  */
 (function () {
   'use strict';
@@ -103,8 +104,13 @@
     return cfg.refPrefix + eventId.replace(/-/g, '').slice(0, 6).toUpperCase();
   }
 
+  /** Ad name from utm_content; what the (Ref: ...) line in the chat shows. */
+  function adName() {
+    return attr.utm_content || 'organik';
+  }
+
   function waUrl(code) {
-    var text = cfg.waMessage + ' (Kode: ' + code + ')';
+    var text = cfg.waMessage + '\n(Ref: ' + adName() + ')\n(Kode: ' + code + ')';
     return 'https://wa.me/' + cfg.waNumber + '?text=' + encodeURIComponent(text);
   }
 
@@ -112,13 +118,19 @@
    * Tracking
    * ------------------------------------------------------------------ */
 
-  function trackPixel(eventId, code, cta) {
+  function trackPixel(eventId, source) {
     try {
       if (typeof window.fbq === 'function') {
         window.fbq(
           'track',
-          'Contact',
-          { content_name: cfg.contentName, seg: cfg.seg, ref_code: code, cta: cta },
+          'AddToCart',
+          {
+            content_name: cfg.contentName,
+            value: cfg.value,
+            currency: 'IDR',
+            utm_content: adName(),
+            button: source,
+          },
           { eventID: eventId }
         );
       }
@@ -142,46 +154,36 @@
   /**
    * POST the click. Sent as form fields, which makes it a CORS "simple
    * request": no preflight round trip before the real one. keepalive lets the
-   * request finish even after the tab has moved on to WhatsApp, so the 1.5 s
-   * limit only caps how long we wait, it never cancels the request.
+   * request finish after the tab has moved on to WhatsApp, so nobody waits
+   * for the answer.
    */
-  function sendClick(eventId, code, cta) {
-    if (!cfg.endpoint) return Promise.resolve();
-
-    var body = new URLSearchParams({
-      event_id: eventId,
-      ref_code: code,
-      fbp: cookie('_fbp'),
-      fbc: fbc(),
-      utm_source: attr.utm_source || '',
-      utm_medium: attr.utm_medium || '',
-      utm_campaign: attr.utm_campaign || '',
-      utm_content: attr.utm_content || '',
-      utm_term: attr.utm_term || '',
-      seg: cfg.seg,
-      cta: cta,
-      page_url: location.href,
-      user_agent: navigator.userAgent,
-    });
-
-    var request;
+  function sendClick(eventId, code, source) {
+    if (!cfg.endpoint) return;
     try {
-      request = fetch(cfg.endpoint, {
+      fetch(cfg.endpoint, {
         method: 'POST',
-        body: body,
+        body: new URLSearchParams({
+          event_id: eventId,
+          ref_code: code,
+          fbp: cookie('_fbp'),
+          fbc: fbc(),
+          utm_source: attr.utm_source || '',
+          utm_medium: attr.utm_medium || '',
+          utm_campaign: attr.utm_campaign || '',
+          utm_content: attr.utm_content || '',
+          utm_term: attr.utm_term || '',
+          seg: cfg.seg,
+          cta: source,
+          page_url: location.href,
+          user_agent: navigator.userAgent,
+        }),
         keepalive: true,
         mode: 'cors',
         credentials: 'omit',
       }).catch(function () {});
     } catch (e) {
-      return Promise.resolve();
+      /* same */
     }
-
-    var timeout = new Promise(function (resolve) {
-      setTimeout(resolve, cfg.timeoutMs);
-    });
-
-    return Promise.race([request, timeout]);
   }
 
   /* ---------------------------------------------------------------------
@@ -195,44 +197,41 @@
     else btn.removeAttribute('aria-busy');
   }
 
+  /**
+   * The only way to WhatsApp on this page. `source` is the button's
+   * data-wa-cta: header, hero, solution, closing, footer, sticky, ...
+   */
+  function openWhatsApp(source) {
+    var eventId = uuid();
+    var code = refCode(eventId);
+
+    trackPixel(eventId, source);
+    tagClarity(code, source);
+    // TODO: if clicks ever move to https://leads.ricksitestudio.com/api/clicks,
+    // change CLICK_ENDPOINT_URL in src/data/ctlp.ts. Same fields, same code.
+    sendClick(eventId, code, source);
+
+    // A short head start for the Pixel request before the page is left.
+    setTimeout(function () {
+      window.location.href = waUrl(code);
+    }, cfg.delayMs);
+  }
+
   document.addEventListener('click', function (event) {
     var target = event.target;
     var btn = target && target.closest ? target.closest('[data-wa-cta]') : null;
-    if (!btn) return;
+    if (!btn || busy) return;
 
-    var cta = btn.getAttribute('data-wa-cta') || 'unknown';
-    var eventId = uuid();
-    var code = refCode(eventId);
-    var url = waUrl(code);
-
-    // Ctrl/Cmd/Shift/middle click: let the browser open its new tab or window
-    // itself, with the coded link swapped in first. Nothing to wait for.
-    var modified = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-    if (modified) {
-      btn.setAttribute('href', url);
-      trackPixel(eventId, code, cta);
-      tagClarity(code, cta);
-      sendClick(eventId, code, cta);
-      return;
-    }
-
-    event.preventDefault();
-    if (busy) return;
     busy = true;
     setBusy(btn, true);
+    openWhatsApp(btn.getAttribute('data-wa-cta') || 'unknown');
 
-    trackPixel(eventId, code, cta);
-    tagClarity(code, cta);
-
-    sendClick(eventId, code, cta).then(function () {
-      window.location.href = url;
-      // On phones the WhatsApp app opens and this tab stays where it was.
-      // Release the button so a second tap works.
-      setTimeout(function () {
-        busy = false;
-        setBusy(btn, false);
-      }, 1200);
-    });
+    // On phones the WhatsApp app opens and this tab stays where it was.
+    // Release the button so a second tap works.
+    setTimeout(function () {
+      busy = false;
+      setBusy(btn, false);
+    }, cfg.delayMs + 1200);
   });
 
   // Coming back with the Back button restores the page from the bfcache with
@@ -250,7 +249,7 @@
    * ------------------------------------------------------------------ */
 
   var bar = document.getElementById('c-sticky');
-  var barLink = bar && bar.querySelector('a');
+  var barLink = bar && bar.querySelector('button');
   var watched = Array.prototype.slice.call(document.querySelectorAll('[data-sticky-hide]'));
 
   function showBar(show) {

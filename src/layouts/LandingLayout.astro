@@ -117,7 +117,8 @@ const fontHref =
 
     {/*
       Microsoft Clarity (session recordings and heatmaps), the official
-      snippet. The tag script loads async so it never holds up rendering.
+      snippet. The queue exists right away, but the tag itself is only
+      requested after the load event, so it never competes with the content.
       Only rendered once CLARITY_ID in src/data/landing.ts holds a real ID.
       The lead form carries data-clarity-mask so typed answers are not
       recorded.
@@ -127,8 +128,10 @@ const fontHref =
       <script is:inline define:vars={{ clarityId }}>
         (function(c,l,a,r,i,t,y){
           c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          c.addEventListener('load',function(){
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          });
         })(window, document, "clarity", "script", clarityId);
       </script>
     )}

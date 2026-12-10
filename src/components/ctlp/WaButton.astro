@@ -1,18 +1,15 @@
 ---
 /**
- * The one call to action on the CTLP page. Every instance (header, hero,
- * solution, slots, closing, sticky) is the same element handled by the same
- * click script (src/scripts/ctlp.js), so every click gets its own reference
- * code. `cta` names the placement and travels with the Pixel event and the
- * click record, which shows which button people actually use.
+ * The one call to action on the CTLP page. Every instance is handled by
+ * openWhatsApp() in src/scripts/ctlp.js. `cta` names the placement and
+ * travels with the Pixel event and the click record, which shows which button
+ * people actually use.
  *
- * The href is a plain wa.me link without a code: what a visitor gets if the
- * script never runs.
+ * A <button> and not a wa.me link on purpose: a static link would let a click
+ * skip the tracking. Visitors without JavaScript get the phone number from
+ * the <noscript> in the hero instead.
  */
-import { waFallbackHref, type CtlpSegment } from '../../data/ctlp';
-
 interface Props {
-  seg: CtlpSegment;
   cta: string;
   label: string;
   size?: 'lg' | 'md' | 'sm';
@@ -22,14 +19,13 @@ interface Props {
   [key: `data-${string}`]: string | boolean | undefined;
 }
 
-const { seg, cta, label, size = 'lg', block = false, class: className, ...rest } = Astro.props;
+const { cta, label, size = 'lg', block = false, class: className, ...rest } = Astro.props;
 ---
 
-<a
-  href={waFallbackHref(seg)}
+<button
+  type="button"
   class:list={['c-wa', `c-wa--${size}`, { 'c-wa--block': block }, className]}
   data-wa-cta={cta}
-  rel="noopener"
   {...rest}
 >
   <svg class="c-wa-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -37,4 +33,4 @@ const { seg, cta, label, size = 'lg', block = false, class: className, ...rest }
   </svg>
   <span class="c-wa-label">{label}</span>
   <span class="c-wa-spinner" aria-hidden="true"></span>
-</a>
+</button>

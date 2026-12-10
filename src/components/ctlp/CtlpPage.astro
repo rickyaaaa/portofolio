@@ -21,13 +21,13 @@ import Logo from '../Logo.astro';
 import Icon from './Icon.astro';
 import WaButton from './WaButton.astro';
 import {
-  CLICK_ENDPOINT_TIMEOUT_MS,
   CLICK_ENDPOINT_URL,
   DEFAULT_SEG,
   PRIVACY_URL,
   PROMO,
   REF_PREFIX,
   SEGMENTS,
+  WA_DELAY_MS,
   WHATSAPP_NUMBER,
   type CtlpSegment,
 } from '../../data/ctlp';
@@ -76,11 +76,12 @@ const promoEndsMs = promoEnd.getTime();
 const clientConfig = {
   seg: seg.id,
   contentName: seg.contentName,
+  value: seg.value,
   waNumber: WHATSAPP_NUMBER,
   waMessage: seg.waMessage,
   refPrefix: REF_PREFIX,
   endpoint: CLICK_ENDPOINT_URL,
-  timeoutMs: CLICK_ENDPOINT_TIMEOUT_MS,
+  delayMs: WA_DELAY_MS,
 };
 // Escaped so no value can ever close the <script> element early.
 const clientConfigJson = JSON.stringify(clientConfig).replace(/</g, '\\u003c');
@@ -119,7 +120,7 @@ const year = new Date().getFullYear();
   <header class="c-header">
     <div class="lp-wrap c-header-row">
       <Logo variant="light" class="c-logo" />
-      <WaButton seg={seg} cta="header" label="Konsultasi Gratis" size="sm" />
+      <WaButton cta="header" label="Konsultasi Gratis" size="sm" />
     </div>
   </header>
 
@@ -140,8 +141,9 @@ const year = new Date().getFullYear();
         <p class="c-hero-estimate"><Icon name="clock" size={18} />{hero.estimate}</p>
 
         <div class="c-hero-cta">
-          <WaButton seg={seg} cta="hero" label={hero.ctaLabel} block data-sticky-hide />
+          <WaButton cta="hero" label={hero.ctaLabel} block data-sticky-hide />
           <p class="c-hero-note">{hero.ctaNote}</p>
+          <noscript><p class="c-hero-note">Chat WhatsApp ke +{WHATSAPP_NUMBER}</p></noscript>
         </div>
       </div>
     </section>
@@ -180,7 +182,7 @@ const year = new Date().getFullYear();
           ))}
         </ol>
         <div class="c-solution-cta">
-          <WaButton seg={seg} cta="solution" label={solution.ctaLabel} size="md" block class="c-wa--outline" />
+          <WaButton cta="solution" label={solution.ctaLabel} size="md" block class="c-wa--outline" />
         </div>
       </div>
     </section>
@@ -333,7 +335,7 @@ const year = new Date().getFullYear();
         <div class="lp-wrap c-narrow">
           <h2 class="lp-h2" id="c-slots-title">Hanya {slots.perMonth} klien per bulan</h2>
           <p class="lp-lead">{slots.text}</p>
-          <WaButton seg={seg} cta="slots" label="Amankan Slot Bulan Ini" size="md" block />
+          <WaButton cta="slots" label="Amankan Slot Bulan Ini" size="md" block />
         </div>
       </section>
     )}
@@ -363,7 +365,7 @@ const year = new Date().getFullYear();
       <div class="lp-wrap c-narrow">
         <h2 class="lp-h2 c-on-dark" id="c-closing-title">{closing.heading}</h2>
         <p class="lp-lead c-on-dark-muted">{closing.sub}</p>
-        <WaButton seg={seg} cta="closing" label={closing.ctaLabel} block />
+        <WaButton cta="closing" label={closing.ctaLabel} block />
         <p class="c-closing-promo" data-promo>Bonus promo berlaku s/d {promoDateYear}.</p>
       </div>
     </section>
@@ -373,6 +375,7 @@ const year = new Date().getFullYear();
     <div class="lp-wrap">
       <p>
         © {year} Ricksite Studio ·
+        <button type="button" class="c-footer-wa" data-wa-cta="footer">Chat WhatsApp</button> ·
         <a href={PRIVACY_URL} target="_blank" rel="noopener">Kebijakan privasi</a>
       </p>
     </div>
@@ -380,7 +383,7 @@ const year = new Date().getFullYear();
 
   <!-- Sticky WhatsApp bar (mobile). Shown by the script once the hero button scrolls away. -->
   <div class="c-sticky" id="c-sticky" data-visible="false" inert>
-    <WaButton seg={seg} cta="sticky" label={hero.ctaLabel} size="md" block tabindex="-1" />
+    <WaButton cta="sticky" label={hero.ctaLabel} size="md" block tabindex="-1" />
   </div>
 
   <script is:inline type="application/json" id="ctlp-config" set:html={clientConfigJson} />
